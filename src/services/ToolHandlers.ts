@@ -1,5 +1,7 @@
 import { Linking, Platform } from 'react-native';
 import { fetchTopHeadlines, formatHeadlinesForSpeech, type NewsCategory } from './NewsService';
+import { getSpeakableNotifications, openNotificationSettings, isPermissionGranted } from './NotificationService';
+import { findContactByName } from './ContactsService';
 
 /**
  * Execute a tool call requested by Claude.
@@ -20,6 +22,10 @@ export async function executeToolCall(
       return getDatetime();
     case 'open_url':
       return openUrl(input);
+    case 'read_notifications':
+      return readNotifications(input);
+    case 'lookup_contact':
+      return lookupContact(input);
     default:
       return `Unknown tool: ${toolName}`;
   }
@@ -109,4 +115,34 @@ async function openUrl(input: Record<string, unknown>): Promise<string> {
 
   await Linking.openURL(url);
   return `Opened ${reason} in the browser.`;
+}
+
+async function readNotifications(input: Record<string, unknown>): Promise<string> {
+  const max = typeof input.max === 'number' ? input.max : 10;
+
+  if (!isPermissionGranted()) {
+    // Side-effect: open settings so the user can grant permission.
+    openNotificationSettings();
+    return (
+      "Notification access is not granted. I've opened the Settings screen — " +
+      "please find Aria in the list, enable it, then ask me again."
+    );
+  }
+
+  return getSpeakableNotifications(max);
+}
+
+async function lookupContact(input: Record<string, unknown>): Promise<string> {
+  const name = String(input.name ?? '').trim();
+  if (!name) return 'No name provided to look up.';
+
+  try {
+    const contact = await findContactByName(name);
+    if (!contact) {
+      return `I couldn't find a contact named "${name}" in your phone. You can provide their number directly.`;
+    }
+    return `Found: ${contact.name}, phone number ${contact.phoneNumber}.`;
+  } catch (err) {
+    return `Contact lookup failed: ${err instanceof Error ? err.message : String(err)}`;
+  }
 }

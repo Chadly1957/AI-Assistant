@@ -10,5 +10,7 @@ build/
 *.mobileprovision
 *.orig.*
 web-build/
-android/
-ios/
+# Generated native projects (created by expo prebuild) — not hand-written.
+# The hand-written native code lives in modules/ and IS committed.
+/android/
+/ios/

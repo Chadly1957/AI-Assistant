@@ -15,7 +15,14 @@
           "microphonePermission": "Allow Aria to use your microphone to hear your voice commands.",
           "speechRecognitionPermission": "Allow Aria to recognize your speech for voice commands."
         }
-      ]
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Allow Aria to look up contact names when you ask it to text or call someone."
+        }
+      ],
+      "./plugins/withNotificationListener"
     ],
     "android": {
       "adaptiveIcon": {
@@ -25,7 +32,8 @@
       "package": "com.aria.voiceassistant",
       "permissions": [
         "android.permission.RECORD_AUDIO",
-        "android.permission.INTERNET"
+        "android.permission.INTERNET",
+        "android.permission.READ_CONTACTS"
       ]
     },
     "ios": {

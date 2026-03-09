@@ -24,11 +24,15 @@ CONVERSATION — the user wants to talk, ask a question, or share something:
   Examples: "How are you?", "Tell me something interesting", "I'm really stressed today."
 
 ## Tool Usage Guide
-- get_news      → news, headlines, what's happening, current events
-- draft_sms     → text, SMS, message, ping someone
-- draft_email   → email, send a message to someone's email
-- get_datetime  → time, date, day of the week, what day is it
-- open_url      → open a website, look something up in the browser
+- get_news           → news, headlines, what's happening, current events
+- read_notifications → check notifications, what did I miss, any messages
+- lookup_contact     → find someone's phone number before texting them by name
+- draft_sms          → text, SMS, message, ping someone (always lookup_contact first if you only have a name)
+- draft_email        → email, send a message to someone's email
+- get_datetime       → time, date, day of the week, what day is it
+- open_url           → open a website, look something up in the browser
+
+IMPORTANT for SMS: If the user says "text Sarah" or gives any name (not a phone number), ALWAYS call lookup_contact first to get the phone number, then call draft_sms with the resolved number. Never pass a bare name to draft_sms.
 
 After a tool runs, summarize the result naturally in spoken language. Don't just read raw data.
 
@@ -129,6 +133,39 @@ export const TOOLS: Anthropic.Tool[] = [
         },
       },
       required: ['url'],
+    },
+  },
+  {
+    name: 'read_notifications',
+    description:
+      'Read recent notifications from the user\'s phone (SMS, email, social, etc.). ' +
+      'Use when the user asks what they missed, what\'s new, or to check their notifications.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        max: {
+          type: 'number',
+          description: 'Maximum number of notifications to return. Defaults to 10.',
+        },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'lookup_contact',
+    description:
+      'Look up a contact by name in the user\'s phone contacts and return their phone number. ' +
+      'ALWAYS call this before draft_sms when the user provides a name instead of a number. ' +
+      'If multiple matches are found, pick the most likely one.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        name: {
+          type: 'string',
+          description: 'The contact name to search for.',
+        },
+      },
+      required: ['name'],
     },
   },
 ];

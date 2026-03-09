@@ -1,0 +1,11 @@
+{
+  "name": "notification-listener",
+  "version": "1.0.0",
+  "description": "Expo local module — reads Android notifications via NotificationListenerService",
+  "main": "src/index.ts",
+  "files": [
+    "src",
+    "android",
+    "expo-module.config.json"
+  ]
+}

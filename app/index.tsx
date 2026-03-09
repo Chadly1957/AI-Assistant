@@ -36,6 +36,9 @@ export default function HomeScreen() {
     messages,
     error,
     hasPermission,
+    wakeWordEnabled,
+    unreadCount,
+    clearUnreadCount,
     startListening,
     stopListening,
     clearHistory,
@@ -46,14 +49,14 @@ export default function HomeScreen() {
   useEffect(() => {
     const greet = setTimeout(() => {
       Speech.speak(
-        "Hey! I'm Aria, your AI assistant. Tap the orb to talk to me.",
+        "Hey! I'm Aria, your AI assistant. Tap the orb to talk, or say Porcupine to wake me up hands-free.",
         { language: 'en-US', rate: 1.05 },
       );
     }, 800);
     return () => clearTimeout(greet);
   }, []);
 
-  // Show permission error as a one-time alert.
+  // Show errors as one-time alerts.
   useEffect(() => {
     if (error) {
       Alert.alert('Aria', error, [{ text: 'OK', onPress: dismissError }]);
@@ -73,17 +76,45 @@ export default function HomeScreen() {
     // Ignore taps while processing.
   };
 
+  const handleNotificationBadgePress = () => {
+    clearUnreadCount();
+    // Aria will read them when the user asks "what did I miss?"
+    // or "read my notifications".
+  };
+
   const stateColor = STATE_COLORS[state] ?? '#555';
   const stateLabel = STATE_LABELS[state] ?? state;
 
+  const wakeWordHint =
+    state === 'idle' && wakeWordEnabled ? 'or say "Porcupine" to activate' : '';
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <View style={styles.header}>
         <Text style={styles.appName}>Aria</Text>
-        <Pressable onPress={clearHistory} style={styles.clearButton}>
-          <Text style={styles.clearButtonText}>Clear</Text>
-        </Pressable>
+
+        <View style={styles.headerRight}>
+          {/* Notification badge */}
+          {unreadCount > 0 && (
+            <Pressable style={styles.badge} onPress={handleNotificationBadgePress}>
+              <Text style={styles.badgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
+            </Pressable>
+          )}
+
+          {/* Wake word indicator */}
+          {wakeWordEnabled && (
+            <View style={styles.wakeWordPill}>
+              <View style={styles.wakeWordDot} />
+              <Text style={styles.wakeWordText}>Wake</Text>
+            </View>
+          )}
+
+          <Pressable onPress={clearHistory} style={styles.clearButton}>
+            <Text style={styles.clearButtonText}>Clear</Text>
+          </Pressable>
+        </View>
       </View>
 
       {/* ── Conversation ───────────────────────────────────────────────────── */}
@@ -95,7 +126,7 @@ export default function HomeScreen() {
       {!hasPermission && (
         <View style={styles.warningBanner}>
           <Text style={styles.warningText}>
-            Microphone permission required. Please grant it in Settings.
+            Microphone permission required — please grant it in device Settings.
           </Text>
         </View>
       )}
@@ -103,12 +134,14 @@ export default function HomeScreen() {
       {/* ── Orb Area ───────────────────────────────────────────────────────── */}
       <View style={styles.orbArea}>
         <VoiceOrb state={state} onPress={handleOrbPress} />
+
         <Text style={[styles.stateLabel, { color: stateColor }]}>{stateLabel}</Text>
+
         <Text style={styles.hint}>
           {state === 'idle'
-            ? 'Try: "What's in the news?" or "Text Sarah I'll be late"'
+            ? `Try: "What's in the news?" or "Text Sarah I'll be late"${wakeWordHint ? '\n' + wakeWordHint : ''}`
             : state === 'listening'
-            ? 'Tap the orb when you're done speaking'
+            ? 'Tap the orb when you\'re done speaking'
             : ''}
         </Text>
       </View>
@@ -138,6 +171,45 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '600',
     letterSpacing: 1.5,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  badge: {
+    backgroundColor: '#ef4444',
+    borderRadius: 12,
+    minWidth: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+  },
+  badgeText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  wakeWordPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1a2a1a',
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    gap: 4,
+  },
+  wakeWordDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#22c55e',
+  },
+  wakeWordText: {
+    color: '#22c55e',
+    fontSize: 11,
+    fontWeight: '600',
   },
   clearButton: {
     paddingHorizontal: 12,
@@ -183,6 +255,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: 'center',
     paddingHorizontal: 32,
-    minHeight: 16,
+    minHeight: 32,
+    lineHeight: 18,
   },
 });
