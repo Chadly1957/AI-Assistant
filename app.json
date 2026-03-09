@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "Aria",
+    "slug": "voice-ai-assistant",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "aria",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow Aria to use your microphone to hear your voice commands.",
+          "speechRecognitionPermission": "Allow Aria to recognize your speech for voice commands."
+        }
+      ]
+    ],
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#0a0a0a"
+      },
+      "package": "com.aria.voiceassistant",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.INTERNET"
+      ]
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.aria.voiceassistant"
+    },
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
